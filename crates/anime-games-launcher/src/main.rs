@@ -19,7 +19,11 @@
 use std::sync::LazyLock;
 use std::fs::File;
 
-use relm4::prelude::*;
+use gpui::{
+    App, AppContext as _, Bounds, KeyBinding, TitlebarOptions, WindowBounds, WindowOptions,
+    px, size
+};
+use gpui::prelude::*;
 
 use tracing_subscriber::prelude::*;
 use tracing_subscriber::filter::*;
@@ -29,6 +33,7 @@ pub mod utils;
 pub mod config;
 pub mod cache;
 pub mod games;
+pub mod app;
 pub mod ui;
 
 pub static STARTUP_LANG: LazyLock<agl_locale::unic_langid::LanguageIdentifier> = LazyLock::new(|| {
@@ -46,6 +51,7 @@ pub static STARTUP_LANG: LazyLock<agl_locale::unic_langid::LanguageIdentifier> =
 macro_rules! i18n {
     ($key:expr) => {
         agl_locale::i18n!($crate::STARTUP_LANG.as_ref(), $key)
+            .map(String::from)
     };
 
     ($key:expr, {$( $arg_key:expr => $arg_value:expr $(,)* )+}) => {
@@ -53,7 +59,7 @@ macro_rules! i18n {
             $crate::STARTUP_LANG.as_ref(),
             $key,
             {$( $arg_key => $arg_value )+}
-        )
+        ).map(String::from)
     };
 }
 
@@ -74,7 +80,6 @@ fn main() -> anyhow::Result<()> {
 
     // Prepare stdout logger.
     let stdout_log = tracing_subscriber::fmt::layer()
-        // .pretty()
         .with_filter({
             filter_fn(|metadata| {
                 if metadata.target().starts_with("anime_games_launcher") {
@@ -85,6 +90,10 @@ fn main() -> anyhow::Result<()> {
                     || metadata.target().starts_with("agl_games")
                 {
                     return metadata.level() != &tracing::Level::TRACE;
+                }
+
+                if metadata.target().starts_with("gpui") {
+                    return metadata.level() <= &tracing::Level::WARN;
                 }
 
                 false
@@ -138,7 +147,9 @@ fn main() -> anyhow::Result<()> {
         .with(trace_log)
         .init();
 
-    // Initialize libadwaita and GTK.
+    // Forward `log` crate records (used by GPUI) to tracing.
+    let _ = tracing_log::LogTracer::init();
+
     tracing::info!(
         platform = consts::CURRENT_PLATFORM.to_string(),
         launcher_version = consts::APP_VERSION,
@@ -159,44 +170,53 @@ fn main() -> anyhow::Result<()> {
         tracing::warn!("you're running non-linux system which is not supported");
     }
 
-    adw::init().expect("failed to initializa libadwaita");
+    gpui_platform::application()
+        .with_assets(ui::assets::Assets)
+        .run(|cx: &mut App| {
+            use ui::widgets::text_input::{
+                Backspace, Copy, Cut, Delete, End, Home, Left, Paste, Right,
+                SelectAll, SelectLeft, SelectRight, ShowCharacterPalette
+            };
 
-    // Register and include resources.
-    gtk::gio::resources_register_include!("resources.gresource")
-        .expect("failed to register resources");
+            cx.bind_keys([
+                KeyBinding::new("backspace", Backspace, Some("TextInput")),
+                KeyBinding::new("delete", Delete, Some("TextInput")),
+                KeyBinding::new("left", Left, Some("TextInput")),
+                KeyBinding::new("right", Right, Some("TextInput")),
+                KeyBinding::new("shift-left", SelectLeft, Some("TextInput")),
+                KeyBinding::new("shift-right", SelectRight, Some("TextInput")),
+                KeyBinding::new("ctrl-a", SelectAll, Some("TextInput")),
+                KeyBinding::new("cmd-a", SelectAll, Some("TextInput")),
+                KeyBinding::new("ctrl-v", Paste, Some("TextInput")),
+                KeyBinding::new("cmd-v", Paste, Some("TextInput")),
+                KeyBinding::new("ctrl-c", Copy, Some("TextInput")),
+                KeyBinding::new("cmd-c", Copy, Some("TextInput")),
+                KeyBinding::new("ctrl-x", Cut, Some("TextInput")),
+                KeyBinding::new("cmd-x", Cut, Some("TextInput")),
+                KeyBinding::new("home", Home, Some("TextInput")),
+                KeyBinding::new("end", End, Some("TextInput")),
+                KeyBinding::new("ctrl-shift-space", ShowCharacterPalette, Some("TextInput"))
+            ]);
 
-    // Set icons search path.
-    if let Some(display) = gtk::gdk::Display::default() {
-        let theme = gtk::IconTheme::for_display(&display);
+            let bounds = Bounds::centered(None, size(px(1200.), px(800.)), cx);
 
-        theme.add_resource_path(&format!("{}/icons", consts::APP_RESOURCE_PREFIX));
-    }
+            cx.open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    window_min_size: Some(size(px(900.), px(620.))),
+                    app_id: Some(consts::APP_ID.to_string()),
+                    titlebar: Some(TitlebarOptions {
+                        title: Some("Anime Games Launcher".into()),
+                        ..Default::default()
+                    }),
+                    ..Default::default()
+                },
+                |_, cx| cx.new(ui::root::LauncherView::new)
+            )
+            .detach_and_log_err(cx);
 
-    // Set application's title.
-    gtk::glib::set_application_name("Anime Games Launcher");
-    gtk::glib::set_program_name(Some("Anime Games Launcher"));
-
-    // Set global css.
-    relm4::set_global_css("
-        .warning-action {
-            background-color: #BFB04D;
-        }
-
-        flowboxchild:hover {
-            background: unset;
-        }
-    ");
-
-    // Create the app.
-    let app = RelmApp::new(consts::APP_ID)
-        .with_args({
-            std::env::args()
-                .filter(|arg| arg != "--agl-debug")
-                .collect()
+            cx.activate(true);
         });
-
-    // Show loading window.
-    app.run_async::<ui::windows::main_window::MainWindow>(());
 
     Ok(())
 }

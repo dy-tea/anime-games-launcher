@@ -6,7 +6,6 @@ authors = ["Nikita Podvirnyi <krypt0nn@dawn.wine>"]
 repository = "https://github.com/an-anime-team/anime-games-launcher"
 license = "GPL-3.0-or-later"
 edition = "2024"
-build = "build.rs"
 publish = false
 
 [features]
@@ -27,22 +26,14 @@ default = [
     "secrets-api"
 ]
 
-[build-dependencies]
-glib-build-tools = "0.22"
+[dependencies.gpui]
+version = "0.3.0"
+default-features = false
+features = ["wayland", "x11", "font-kit"]
 
-[dependencies.relm4]
-version = "0.11"
-features = ["macros", "libadwaita"]
-
-[dependencies.gtk]
-package = "gtk4"
-version = "0.11"
-features = ["v4_18"]
-
-[dependencies.adw]
-package = "libadwaita"
-version = "0.9"
-features = ["v1_7"]
+[dependencies.gpui_platform]
+version = "0.3.0"
+features = ["wayland", "x11"]
 
 [dependencies.agl-core]
 path = "../agl-core"
@@ -71,11 +62,13 @@ toml = "1.2"
 serde_json = "1.0"
 
 time = "0.3"
+unicode-segmentation = "1.12"
 
 # Portal API
 notify-rust = { version = "4.19", optional = true }
 
 tracing = "0.1"
+tracing-log = "0.2"
 tracing-subscriber = "0.3"
 human-panic = "2.0"
 

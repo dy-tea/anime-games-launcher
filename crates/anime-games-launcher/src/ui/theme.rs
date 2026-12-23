@@ -16,12 +16,24 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-pub mod main_window;
-pub mod game_actions_pipeline;
-pub mod game_components;
-pub mod game_apply_components;
-pub mod game_settings;
-pub mod game_sandbox;
-pub mod sandbox_move_files;
-pub mod game_running;
-pub mod about;
+//! Colors and spacing of the dark theme.
+
+pub const BG: u32 = 0x1b1b1f;
+pub const SURFACE: u32 = 0x26262c;
+pub const SURFACE_ALT: u32 = 0x2f2f37;
+pub const SURFACE_HOVER: u32 = 0x3a3a45;
+pub const BORDER: u32 = 0x3c3c48;
+
+pub const TEXT: u32 = 0xf0f0f4;
+pub const TEXT_DIM: u32 = 0xa2a2b0;
+
+pub const ACCENT: u32 = 0x3d7eff;
+pub const ACCENT_HOVER: u32 = 0x5c92ff;
+pub const WARNING: u32 = 0xbfb04d;
+pub const DANGER: u32 = 0xd9534f;
+pub const DANGER_HOVER: u32 = 0xe56b67;
+pub const SUCCESS: u32 = 0x4caf50;
+
+pub const BACKDROP: u32 = 0x000000b0;
+
+pub const RADIUS: gpui::Pixels = gpui::px(8.);

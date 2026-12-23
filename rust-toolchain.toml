@@ -1,0 +1,4 @@
+[toolchain]
+# GPUI 0.3.0 uses unstable std APIs (DropGuard, trim_prefix_suffix) and needs nightly.
+channel = "nightly"
+profile = "minimal"

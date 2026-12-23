@@ -16,18 +16,17 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-pub mod lazy_picture;
+//! Stateless UI components. Each component renders a data snapshot and reports
+//! user intents as `UiAction`s.
+
 pub mod card;
-pub mod graph;
-pub mod progress_bar_group;
-pub mod graph_progress_group;
-
-pub mod game_store_details;
-pub mod picture_carousel;
-pub mod game_tags;
-pub mod maintainers_row;
-
-pub mod game_library_details;
-pub mod cards_list;
-pub mod cards_grid;
-pub mod game_tools_buttons;
+pub mod header;
+pub mod store_page;
+pub mod store_details;
+pub mod library_page;
+pub mod library_details;
+pub mod panels;
+pub mod operation;
+pub mod dialogs;
+pub mod running;
+pub mod folder_picker;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 // anime-games-launcher
-// Copyright (C) 2025  Nikita Podvirnyi <krypt0nn@dawn.wine>
+// Copyright (C) 2025 - 2026  Nikita Podvirnyi <krypt0nn@dawn.wine>
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU General Public License as published by
@@ -16,6 +16,15 @@
 // You should have received a copy of the GNU General Public License
 // along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-pub mod windows;
+//! GPUI user interface.
+//!
+//! Modules under `components` render data snapshots and send intents to
+//! `crate::app::controller::AppController` through callbacks. They do not
+//! contain application logic.
+
+pub mod theme;
+pub mod assets;
+pub mod actions;
+pub mod root;
+pub mod widgets;
 pub mod components;
-pub mod dialogs;
